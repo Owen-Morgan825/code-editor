@@ -300,6 +300,10 @@ ol li {
   color: var(--standard-color) !important;
 }
 
+.ͼ1 .cm-cursor, .ͼ1 .cm-dropCursor {
+  border: 1.2px solid #ffffff
+}
+
 .cm-activeLineGutter {
   background-color: var(--standard-highlight-transparent-color) !important;
 }
@@ -326,11 +330,17 @@ ol li {
   color: var(--standard-color);
   width: 70%;
   overflow-x: hidden;
+  height: max-content;
+  white-space: nowrap;
 }
 
 .tabbar-button:hover {
   border: var(--standard-highlight-border);
   background-color: var(--standard-highlight-color);
+}
+
+.tabbar-li {
+  width: 100%;
 }
 
 .close-tab {
@@ -387,8 +397,8 @@ ol li {
 }
 #tab-bar {
   flex-shrink: 2;
-  width: min-content;
-  max-width: 25vw;
+  width: 10vw;
+  max-width: 10vw;
   height: min-content;
   display: block;
   padding: 1px 6px 1px 6px;

@@ -16,6 +16,7 @@
           <ul id="fileMenu" class="toolbar-menu">
             <hr>
             <li><button id="file-save" class="toolbar-menu-button">Save</button></li>
+            <li><button id="file-save-as" class="toolbar-menu-button">Save As</button></li>
             <li><a id="file-download"><button class="toolbar-menu-button">Download File</button></a></li>
             <li><button id="file-rename" class="toolbar-menu-button">Rename</button></li>
             <li>
@@ -25,6 +26,8 @@
                 <option value="css">CSS</option>
                 <option value="xml">XML</option>
                 <option value="json">JSON</option>
+                <option value="wast">WAST</option>
+                <option value="markdown">Markdown</option>
               </select>
             </li>
             <hr>
@@ -65,7 +68,6 @@
         
       </header>
 
-      
       <dialog id="settings-menu" closedby="closerequest" popover>
         <div class="settings-modal">
           <div id="settings-header-container">
@@ -89,7 +91,7 @@
                 <label for="settings-toolbar-file-open-live">Open files live</label>
                 <input id="settings-toolbar-file-open-live" type="checkbox">
                 <br>
-                <small>Open files in a state where saving them in the editor updates their copy on-disk. Currently not avalable on Firefox or Safari.</small>
+                <small>Open files in a state where saving them in the editor updates their copy on-disk. If turned off, files opened with it on will remain in this state until they are closed or the page is reloaded. Not supported on Firefox or Safari.</small>
               </section>
               <hr>
               <section>

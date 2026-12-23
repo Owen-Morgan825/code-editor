@@ -9,6 +9,7 @@ import {css} from "@codemirror/lang-css";
 import {xml} from "@codemirror/lang-xml";
 import {json} from "@codemirror/lang-json";
 import {markdown} from "@codemirror/lang-markdown";
+import {wast} from "@codemirror/lang-wast";
 import {languages} from "@codemirror/language-data";
 
 import {settingsElementMap} from "./settings.js";
@@ -20,7 +21,9 @@ const fileTypeMap = {
   css: 'text/css',
   xml: 'application/xml',
   json: 'application/json',
-  markdown: 'text/markdown'
+  markdown: 'text/markdown',
+  wast: 'text/plain',
+  generic: '',
 }
 
 let currentFile = 0;
@@ -34,10 +37,13 @@ let currentDir = {
 
 let avalableLanguages = {
   javascript: javascript,
+  markdown: markdown,
   html: html,
   css: css,
   xml: xml,
-  json: json
+  json: json,
+  wast: wast,
+  generic: markdown
 }
 
 console.log(avalableLanguages);
@@ -48,6 +54,7 @@ console.log(avalableLanguages);
 const file = {
   menu: document.getElementById('file-menu-container'),
   save: document.getElementById('file-save'),
+  saveAs: document.getElementById('file-save-as'),
   download: document.getElementById('file-download'),
   open: document.getElementById('file-file-input'),
   openButton: document.getElementById('file-open'),
@@ -99,7 +106,8 @@ const fileSaveStatus = {
 };
 
 //menu button event handlers
-file.save.addEventListener('pointerdown', () => saveFile());
+file.save.addEventListener('pointerdown', () => saveFile(false));
+file.saveAs.addEventListener('pointerdown', () => saveFile(true));
 
 file.rename.addEventListener('pointerdown', () => {
   let newName = window.prompt('Rename file to:', tabs[currentFile].name);
@@ -175,7 +183,7 @@ view.tabSetSize.addEventListener('pointerdown', () => {
 });
 
 settingsSaveButton.addEventListener('pointerdown', () => {
-  updateSettings();
+  updateSettings(true);
 });
 
 //other event handlers
@@ -187,7 +195,7 @@ editorContainer.addEventListener('keydown', (e) => {
 window.addEventListener('keydown', (e) => {
   if(e.ctrlKey && e.key === "s") {
     e.preventDefault();
-    saveFile();
+    saveFile(false);
   }
 });
 
@@ -195,6 +203,7 @@ window.addEventListener('keydown', (e) => {
 
 function setType(type) {
   console.log('starting SetType()');
+  console.log('type: ' + type);
   if(type.includes("/")) {
     console.log('Type includes /');
     const keys = Object.keys(fileTypeMap);
@@ -205,6 +214,12 @@ function setType(type) {
       effects: language.reconfigure(avalableLanguages[lookupType]())
     });
     console.log('Highlighting set');
+  } else if(type === '') {
+    console.log('Blank MIME type; assuming generic text file');
+    window.alert('No type detected. Opening as a generic text file');
+    editView.dispatch({
+      effects: language.reconfigure(avalableLanguages.generic())
+    });
   } else {
     console.log('Type does not include /');
     editView.dispatch({
@@ -214,16 +229,25 @@ function setType(type) {
   }
 }
 
-async function saveFile() {
-  tabs[currentFile].file = convertEditorToBlob(editView, tabs[currentFile].name, tabs[currentFile].type);
+async function saveFile(saveAs) {
+  let cf = tabs[currentFile];
+  cf.file = convertEditorToBlob(editView, cf.name, cf.type);
   if(liveEditEnabled) {
-    if(tabs[currentFile].handle !== undefined) {
-      let stream = await tabs[currentFile].handle.createWritable();
+    if((cf.handle !== undefined) && !(saveAs)) {
+      let stream = await cf.handle.createWritable();
       stream.seek(0);
-      stream.write(tabs[currentFile].file);
+      stream.write(cf.file);
       stream.close();
     } else {
-      throw new Error("Saving new files when set to open live is not supported yet (devs: implement feature)");
+      cf.handle = await window.showSaveFilePicker({
+        startIn: cf.handle,
+        suggestedName: cf.name
+      });
+      cf.name = cf.handle.name;
+      updateFileNameDisplay();
+      if(saveAs) { //Yes, it's recusrive. No, it won't be called more than once.
+        saveFile(false);
+      }
     }
   }
   URL.revokeObjectURL(tabs[currentFile].file);
@@ -245,14 +269,12 @@ function updateTabBarList() {
 }
 
 function addTab(fileObject) {
-  console.log(tabbarListEl);
   const tab = createTabBarItem(fileObject);
   tabbarListEl.append(tab);
   updateTabBarList();
   tabs.push(fileObject);
   currentFile = tabs.length - 1;
   updateFileNameDisplay();
-  console.log(tabs);
 }
 
 addTab(defaultNewFile());
@@ -260,11 +282,11 @@ addTab(defaultNewFile());
 function createTabBarItem(fileObject) {
   const li = document.createElement('li');
   li.value = tabbarList.length;
+  li.className = "tabbar-li";
   const button = document.createElement('button');
   button.addEventListener('pointerdown', async function () {
-    console.log(tabs);
+    tabs[currentFile].file = convertEditorToBlob(editView, tabs[currentFile].name, tabs[currentFile].type); //save contents of current file to its object so it doesn't get overwritten when tabs are switched
     currentFile = tabbarList.indexOf(this.parentElement);
-    console.log(tabs);
     const fileObj = await tabs[currentFile].file.text();
     updateEditorDisplay(fileObj);
   });
@@ -349,19 +371,45 @@ let editView = new EditorView({
 });
 
 function reconfigureTabSize(size) {
+  console.log(EditorState.tabSize.of(size));
   editView.dispatch({
     effects: tabSize.reconfigure(EditorState.tabSize.of(size)),
     reconfigured: true
   });
 }
 
-function updateSettings() {
-  file.menu.style.display = (settingsElementMap.toolbar.file.showFileMenu.checked)? 'block' : 'none';
-  edit.menu.style.display = (settingsElementMap.toolbar.edit.showEditMenu.checked)? 'block' : 'none';
-  view.menu.style.display = (settingsElementMap.toolbar.view.showViewMenu.checked)? 'block' : 'none';
-  
-  liveEditEnabled = settingsElementMap.toolbar.file.openLiveFile.checked;
-  file.open.disabled = settingsElementMap.toolbar.file.openLiveFile.checked;
-  
-  reconfigureTabSize(settingsElementMap.editor.tabSetSize.valueAsNumber);
+function setSettings(updateMenu, ...settingsArray) {
+  file.menu.style.display = settingsArray[0];
+  edit.menu.style.display = settingsArray[1];
+  view.menu.style.display = settingsArray[2];
+
+  liveEditEnabled = settingsArray[3];
+  file.open.disabled = settingsArray[3];
+  reconfigureTabSize(settingsArray[5]);
+
+  if(updateMenu) {
+    settingsElementMap.toolbar.file.showFileMenu.checked = (settingsArray[0] === 'block')? true : false;
+    settingsElementMap.toolbar.edit.showEditMenu.checked = (settingsArray[1] === 'block')? true : false;
+    settingsElementMap.toolbar.view.showViewMenu.checked = (settingsArray[2] === 'block')? true : false;
+    settingsElementMap.toolbar.file.openLiveFile.checked = settingsArray[3];
+  }
+
+  localStorage.setItem("EditorSettings", JSON.stringify(settingsArray));
 }
+
+function updateSettings(fromUI) {
+  if(fromUI) {
+    setSettings(
+      false,
+      (settingsElementMap.toolbar.file.showFileMenu.checked)? 'block' : 'none',
+      (settingsElementMap.toolbar.edit.showEditMenu.checked)? 'block' : 'none',
+      (settingsElementMap.toolbar.view.showViewMenu.checked)? 'block' : 'none',
+      settingsElementMap.toolbar.file.openLiveFile.checked,
+      settingsElementMap.editor.tabSetSize.valueAsNumber
+    );
+  } else {
+    const localSettings = JSON.parse(localStorage.getItem("EditorSettings"));
+    setSettings(true, ...localSettings);
+  }
+}
+updateSettings(false);
