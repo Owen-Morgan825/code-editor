@@ -13,6 +13,9 @@ const settingsElementMap = {
   },
   editor: {
     tabSetSize: document.getElementById('settings-editor-tab-set-size')
+  },
+  webpage: {
+    theme: document.getElementById('settings-webpage-dark-mode')
   }
 }
 

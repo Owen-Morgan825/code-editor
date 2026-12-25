@@ -1,49 +1,64 @@
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap');
+
 :root {
-  /* Toolbar-specific styles */
-  --toolbar-button-height: 20px;
-  --toolbar-button-width: 42px;
-  --toolbar-height: 30px;
-  --toolbar-background-color: #ffffffaa;
-
-  /* Standard across the editor */
-  --standard-border: 1px solid #F6F6F6;
-  --standard-highlight-color: #c4c4ff;
-  --standard-confirm-color: #caffc4;
-  --standard-deny-color: #ffc4c4;
-  --standard-highlight-transparent-color: #c4c4ff44;
-  --standard-highlight-border: 1px solid #b3b3ee;
-  --standard-confirm-border: 1px solid #b1ffa8;
-  --standard-deny-border: 1px solid #ffa8a8;
-  --standard-border-radius: 5px;
-  --standard-button-color: #fafafa;
-  --standard-color: #000000;
-
   --standard-blur: 10px;
+  --standard-border-radius: 5px;
 
-  --small-color: #666666;
-  
-  --popover-background-color: #000000aa;
-  
-  --checkbox-text-color: #000000;
-  --checkbox-disabled-border-color: #000000;
-
-  --settings-background-color: #ffffff;
-  --tabbar-button-color: #ffffff;
-
-  --standard-background-color: #ffffff;
-  
   font-family: Lexend, Arial, sans-serif;
   font-size: 13.5px;
   font-weight: 200;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Toolbar-specific styles */
+    --toolbar-button-height: 20px;
+    --toolbar-button-width: 42px;
+    --toolbar-height: 30px;
+    --toolbar-background-color: #ffffffaa;
+    /* */
+
+    /* Standard across the editor */
+    --standard-border: 1px solid #F6F6F6;
+    --standard-highlight-color: #c4c4ff;
+    --standard-confirm-color: #caffc4;
+    --standard-deny-color: #ffc4c4;
+    --standard-highlight-transparent-color: #c4c4ff44;
+    --standard-highlight-border: 1px solid #b3b3ee;
+    --standard-confirm-border: 1px solid #b1ffa8;
+    --standard-deny-border: 1px solid #ffa8a8;
+    --standard-button-color: #fafafa;
+    --standard-color: #000000;
+
+    --small-color: #666666;
+
+    --popover-background-color: #000000aa;
+
+    --checkbox-text-color: #000000;
+    --checkbox-disabled-border-color: #000000;
+
+    --settings-background-color: #ffffff;
+    --tabbar-button-color: #ffffff;
+
+    --standard-background-color: #ffffff;
+    /* */
+    
+    background-color: var(--standard-background-color);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     /* Toolbar-specific styles */
+    --toolbar-button-height: 20px;
+    --toolbar-button-width: 42px;
+    --toolbar-height: 30px;
     --toolbar-background-color: #000000aa;
-
+    /* */
     /* Standard across the editor */
+    --standard-border-radius: 5px;
     --standard-border: 1px solid #666666;
     --standard-highlight-color: #c4c4ff;
     --standard-confirm-color: #caffc4;
@@ -56,9 +71,9 @@
     --standard-color: #ffffff;
 
     --small-color: #d4d4d4;
-  
+
     --popover-background-color: #000000aa;
-  
+
     --checkbox-text-color: #d4d4d4;
     --checkbox-disabled-border-color: #ffffff;
 
@@ -66,8 +81,9 @@
     --tabbar-button-color: #3b3b3b;
 
     --standard-background-color: #000000;
+    /* */
+
     background-color: var(--standard-background-color);
-    color: #d4d4d4;
   }
 }
 
@@ -97,12 +113,15 @@ hr {
   border: var(--standard-border);
   border-radius: var(--standard-border-radius);
 }
+
 h1 {
   font-weight: 200;
 }
+
 h2 {
   font-weight: 200;
 }
+
 h3 {
   font-weight: 200;
 }
@@ -121,7 +140,7 @@ h3 {
   text-align: center;
   justify-content: center;
   overflow: scroll;
-  display:flex;
+  display: flex;
   padding: 0;
 }
 
@@ -204,6 +223,7 @@ ol li {
   width: max-content;
   max-height: 24px;
 }
+
 /* Class Styling */
 
 .settings-modal {
@@ -240,7 +260,8 @@ ol li {
 
 .toolbar-button {
   width: var(--toolbar-button-width);
-  min-width: min-content; /* Needed for buttons with longer names */
+  min-width: min-content;
+  /* Needed for buttons with longer names */
   height: var(--toolbar-button-height);
   border: var(--standard-border);
   margin: 2px;
@@ -274,8 +295,8 @@ ol li {
 }
 
 .settings-header-button {
-  width:42px !important;
-  height:42px !important;
+  width: 42px !important;
+  height: 42px !important;
   text-align: center !important;
   padding: 0 !important;
 }
@@ -293,20 +314,24 @@ ol li {
   overflow: scroll !important;
   max-width: 90%;
 }
+
 .cm-gutter {
   background-color: var(--standard-background-color) !important;
 }
+
 .cm-gutterElement {
   color: var(--standard-color) !important;
 }
 
-.ͼ1 .cm-cursor, .ͼ1 .cm-dropCursor {
+.ͼ1 .cm-cursor,
+.ͼ1 .cm-dropCursor {
   border: 1.2px solid #ffffff
 }
 
 .cm-activeLineGutter {
   background-color: var(--standard-highlight-transparent-color) !important;
 }
+
 .cm-activeLine {
   background-color: var(--standard-highlight-transparent-color) !important;
 }
@@ -376,7 +401,7 @@ ol li {
   position: fixed;
   z-index: 100;
   /*backdrop-filter: blur(10px);*/
-  
+
   background-color: var(--toolbar-background-color);
   border: var(--standard-border);
   border-radius: var(--standard-border-radius);
@@ -395,6 +420,7 @@ ol li {
   width: 100%;
   height: min-content;
 }
+
 #tab-bar {
   flex-shrink: 2;
   width: 10vw;

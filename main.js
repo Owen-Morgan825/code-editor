@@ -385,7 +385,9 @@ function setSettings(updateMenu, ...settingsArray) {
 
   liveEditEnabled = settingsArray[3];
   file.open.disabled = settingsArray[3];
-  reconfigureTabSize(settingsArray[5]);
+  reconfigureTabSize(settingsArray[4]);
+
+  
 
   if(updateMenu) {
     settingsElementMap.toolbar.file.showFileMenu.checked = (settingsArray[0] === 'block')? true : false;
